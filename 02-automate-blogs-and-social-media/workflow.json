@@ -57,7 +57,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1iQG3B5lKujLWlpsEIn5xwHhMdJ7XGdZV8OeRctEAjS8",
+          "value": "YOUR-GOOGLE-SHEETS-ID",
           "mode": "list",
           "cachedResultName": "AI-content-generation-n8n",
           "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
@@ -114,7 +114,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1iQG3B5lKujLWlpsEIn5xwHhMdJ7XGdZV8OeRctEAjS8",
+          "value": "YOUR-GOOGLE-SHEETS-ID",
           "mode": "list",
           "cachedResultName": "AI-content-generation-n8n",
           "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
