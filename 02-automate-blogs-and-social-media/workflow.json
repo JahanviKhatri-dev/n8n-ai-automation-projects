@@ -1,0 +1,766 @@
+{
+  "name": "Automate blogs and social media posts",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        -96
+      ],
+      "id": "e84bc555-f2a4-4a1f-9027-cd1bfc3c5340",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR-GOOGLE-SHEETS-ID",
+          "mode": "list",
+          "cachedResultName": "AI-content-generation-n8n",
+          "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Content generation topics",
+          "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        64
+      ],
+      "id": "d16633dd-67f0-4348-a556-fe0d0ce67eb4",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "YOUR-GOOGLE-SHEET-OAUTH-ID",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1iQG3B5lKujLWlpsEIn5xwHhMdJ7XGdZV8OeRctEAjS8",
+          "mode": "list",
+          "cachedResultName": "AI-content-generation-n8n",
+          "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Content generation topics",
+          "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "Pending"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1024,
+        -16
+      ],
+      "id": "6a6fb3d2-3f6d-4129-8938-ec2ba9a2e301",
+      "name": "Fetch the topic",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR-GOOGLE-SHEET-OAUTH-ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map((item) => item.json);\n\nconst topicData = $(\"Fetch the topic\")\n  .all()\n  .map((item) => item.json)[0];\n\nconst updatedItems = items.map((item) => {\n  let systemPrompt = item[\"System Prompt\"];\n  let userPrompt = item[\"User Prompt\"];\n\n  for (const key in topicData) {\n    const regex = new RegExp(`{{${key}}}`, \"g\");\n    systemPrompt = systemPrompt.replace(regex, topicData[key]);\n    userPrompt = userPrompt.replace(regex, topicData[key]);\n  }\n\n  item[\"System Prompt\"] = systemPrompt;\n  item[\"User Prompt\"] = userPrompt;\n\n  return item;\n});\n\nreturn updatedItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        -16
+      ],
+      "id": "5afab9b4-a97d-4dc2-b3aa-8b1929376f8d",
+      "name": "Replace topic details in AI prompt"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1iQG3B5lKujLWlpsEIn5xwHhMdJ7XGdZV8OeRctEAjS8",
+          "mode": "list",
+          "cachedResultName": "AI-content-generation-n8n",
+          "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1417487117,
+          "mode": "list",
+          "cachedResultName": "AI-Prompts",
+          "cachedResultUrl": "YOUR-SPREADSHEET-LINK"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -864,
+        -16
+      ],
+      "id": "cee31b30-d391-4300-bcab-c80078e386eb",
+      "name": "Fetch AI dynamic prompts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR-GOOGLE-SHEET-OAUTH-ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f4fce7e1-05aa-4f01-93d9-a75304349c5d",
+              "leftValue": "={{ $json[\"Content Platform\"] }}",
+              "rightValue": "Wordpress",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -528,
+        -16
+      ],
+      "id": "d1e8a2f2-0f0b-479c-a9c6-41763358fc32",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json[\"User Prompt\"] }}",
+        "options": {
+          "systemMessage": "={{ $json[\"System Prompt\"] }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -208,
+        -240
+      ],
+      "id": "c9895139-4223-4fbe-b1bd-33fd9562ef5b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o-mini",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        400
+      ],
+      "id": "deed0df6-c855-4e68-b4c6-7201d2328315",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "AI-MODEL-API-ID",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c737146d-29e8-4ce2-93b8-2490df5111c1",
+              "name": "message_content",
+              "value": "={{ $json.output.replaceAll('```html', '').replaceAll('```', '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        -240
+      ],
+      "id": "c3da27d1-4219-42bf-90e4-f47ed3984777",
+      "name": "clean up HTML"
+    },
+    {
+      "parameters": {
+        "title": "={{ $json.message_content.match(/<title>(.*?)<\\/title>/i)[1] }}",
+        "additionalFields": {
+          "authorId": "",
+          "content": "={{ $json.message_content }}",
+          "status": "draft"
+        }
+      },
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -432
+      ],
+      "id": "76269443-1510-4575-a2e7-10c3baf53d9d",
+      "name": "Create a post"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -192,
+        192
+      ],
+      "id": "b57e95da-4a92-4bc8-bf3f-838e64849171",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json[\"User Prompt\"] }}\n{{ $json.message_content }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "={{ $json[\"System Prompt\"] }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -16,
+        192
+      ],
+      "id": "611ec0bf-d8d2-478b-9f06-0e67f99b1958",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Merge').item.json[\"Content Platform\"] }}",
+                    "rightValue": "Twitter",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f8272d31-2b64-4d96-ad1e-9a1c85970539"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Twitter"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3cb69057-b1cb-4769-a3f1-02dea8046d4f",
+                    "leftValue": "={{ $('Merge').item.json[\"Content Platform\"] }}",
+                    "rightValue": "Linkedin",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Linkedin"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fa921630-1022-436f-9442-016b32fd3f14",
+                    "leftValue": "={{ $('Merge').item.json[\"Content Platform\"] }}",
+                    "rightValue": "Facebook",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Facebook"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9f00fb7e-b6a8-4edb-865b-ae0385bd5fd6",
+                    "leftValue": "={{ $('Merge').item.json[\"Content Platform\"] }}",
+                    "rightValue": "Youtube",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Youtube"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        160
+      ],
+      "id": "9c006d4d-d8b8-474c-9eda-b168b0ff0c8f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "text": "={{ JSON.parse($json.output).thread[0] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        512,
+        -240
+      ],
+      "id": "3d4aee36-6fcc-45be-be59-52881164f77f",
+      "name": "Create Tweet"
+    },
+    {
+      "parameters": {
+        "text": "={{ JSON.parse($json.output).linkedin_post }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -80
+      ],
+      "id": "949296ea-9902-41b1-bdf3-e39dd115bf0e",
+      "name": "Create a post1"
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "={{ $json.output }}",
+        "name": "=youtube script-  {{ $('Fetch the topic').item.json.topic }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "YOUR-DRIVE-FOLDER-ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR-DRIVE-FOLDER-ID",
+          "mode": "list",
+          "cachedResultName": "n8n material",
+          "cachedResultUrl": "YOUR-DRIVE-ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        512,
+        336
+      ],
+      "id": "0b6805f0-2fdb-4bfd-9061-94aaba98834b",
+      "name": "Create file from text",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR-GOOGLE-DRIVE-OAUTH-ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v23.0/me/accounts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        512,
+        112
+      ],
+      "id": "6ab2dab6-bc8b-4d2e-956c-4e06967a6e6e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const page = $json.data.find(p => p.id === 'YOUR-FACEBOOK-PAGE-ID');\nreturn [{ json: { access_token: page.access_token } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        112
+      ],
+      "id": "ad48cfbe-7e68-4a4d-b3ac-1c850367fb91",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        912,
+        112
+      ],
+      "id": "2ff13c33-3624-4797-84d8-72aa3f054176",
+      "name": "Facebook Graph API"
+    }
+  ],
+  "pinData": {
+    "AI Agent": [
+      {
+        "json": {
+          "output": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Top 5 AI Tools for Solopreneurs to Boost Productivity</title>\n    <meta name=\"description\" content=\"Discover the top 5 AI tools that can empower solopreneurs to enhance productivity, streamline tasks, and take their business to the next level.\">\n</head>\n<body>\n    <article>\n        <header>\n            <h1>Top 5 AI Tools for Solopreneurs to Boost Productivity</h1>\n            <p>Discover essential AI tools that can transform your freelance journey, saving time and maximizing output for solopreneurs.</p>\n        </header>\n\n        <section>\n            <h2>Why AI Tools Are Essential for Solopreneurs</h2>\n            <p>In today’s fast-paced digital landscape, solopreneurs wear many hats—from marketer to customer service representative. This multifaceted role demands efficient time management and productivity strategies. Enter AI tools, which can lighten the load by automating various tasks, allowing you to focus on what truly matters: growing your business.</p>\n        </section>\n\n        <section>\n            <h2>1. ChatGPT: Your Virtual Assistant for Content Creation</h2>\n            <p><strong>ChatGPT</strong> stands out as a revolutionary AI tool that can dramatically assist solopreneurs in content generation. Whether you need blog posts, social media captions, or email drafts, ChatGPT can provide quick, tailored responses that fit your style.</p>\n            <p><em>Example:</em> Imagine you're a freelance writer experiencing writer's block. By simply inputting a topic prompt into ChatGPT, you can receive a well-structured outline or even a rough draft in minutes!</p>\n            <p><strong>Practical Tip:</strong> Use ChatGPT to brainstorm ideas or create a content calendar for your blog or business. This can help ensure you always have relevant content ready for your audience.</p>\n        </section>\n\n        <section>\n            <h2>2. Trello: Organize Tasks with AI Assist</h2>\n            <p><strong>Trello</strong> is an intuitive project management tool that incorporates AI features to enhance productivity. This platform helps you organize tasks, assign deadlines, and visualize your workflow through boards, lists, and cards.</p>\n            <p><em>Analogy:</em> Think of Trello as your personal digital whiteboard. You can stick notes, prioritize them, and track their progress—right from your device!</p>\n            <p><strong>Real-World Application:</strong> Use Trello to manage client projects, keeping tabs on what needs to be done, what’s in progress, and what’s completed. You can automate notifications for deadlines using AI integrations, ensuring you never miss an important date.</p>\n        </section>\n\n        <section>\n            <h2>3. Grammarly: Perfect Your Communication Effortlessly</h2>\n            <p><strong>Grammarly</strong> is more than just a spell checker; it’s an AI-powered writing assistant that can analyze your language for clarity, engagement, and correctness. As solopreneurs often communicate through emails, proposals, or social media, clear communication is vital.</p>\n            <p><em>Scenario:</em> Before sending a proposal to a potential client, run it through Grammarly. It will not only catch any grammatical errors but also suggest enhancements to improve readability.</p>\n            <p><strong>Best Practice:</strong> Regularly use Grammarly to refine all written communication and ensure your voice remains professional and polished, which helps in building trust with your clients.</p>\n        </section>\n\n        <section>\n            <h2>4. Zapier: Automate Workflows Seamlessly</h2>\n            <p><strong>Zapier</strong> acts as a bridge between your favorite apps, enabling them to work together automatically. For solopreneurs, this means less time spent on repetitive manual tasks and more time dedicated to strategy and execution.</p>\n            <p><em>Example:</em> Say you want new email subscribers to be automatically added to your CRM. A Zapier integration can seamlessly connect your email marketing platform with your CRM, eliminating the need for manual data entry.</p>\n            <p><strong>Tip:</strong> Explore Zapier’s pre-built “Zaps” to find automation workflows that suit your unique needs, allowing you to focus on growing your business instead of juggling tasks.</p>\n        </section>\n\n        <section>\n            <h2>5. Canva: Design Stunning Visuals Quickly</h2>\n            <p><strong>Canva</strong> is a user-friendly design tool that leverages AI features to help users create professional-looking graphics effortlessly. For solopreneurs, effective branding is crucial, and Canva allows you to design everything from social media posts to business cards.</p>\n            <p><em>Visualization:</em> Picture yourself running a marketing campaign on social media with vibrant visuals that attract your audience. Canva’s templates make it easy to produce eye-catching designs in minutes.</p>\n            <p><strong>Strategy:</strong> Utilize Canva’s brand kit feature to maintain consistency across all your marketing materials and reinforce your brand identity effectively.</p>\n        </section>\n\n        <section>\n            <h2>Conclusion: Harnessing AI for Business Success</h2>\n            <p>As a solopreneur, the integration of AI tools into your daily workflow can lead to significant enhancements in productivity, creativity, and overall efficiency. By leveraging tools like ChatGPT, Trello, Grammarly, Zapier, and Canva, you can streamline processes, create high-quality content, and maintain focus on business growth.</p>\n            <p><strong>Key Takeaway:</strong> Embrace AI tools as your allies in navigating the entrepreneurial landscape. With their help, you can work smarter, not harder, propelling your business to new heights.</p>\n        </section>\n    </article>\n\n    <h2>FAQ</h2>\n    \n    <h3>What is the best AI tool for content creation?</h3>\n    <p>The best AI tool for content creation is ChatGPT, as it helps in generating ideas, producing well-structured content, and overcoming writer's block efficiently.</p>\n\n    <h3>How can Trello help manage projects for solopreneurs?</h3>\n    <p>Trello helps manage projects by providing a visual tool for task organization, allowing solopreneurs to track progress, assign deadlines, and automate notifications for better workflow management.</p>\n\n    <h3>Can Grammarly improve my email communication?</h3>\n    <p>Yes, Grammarly enhances email communication by detecting grammatical errors and suggesting improvements, ensuring your messages are clear, professional, and engaging.</p>\n\n    <h3>What type of automation can I achieve with Zapier?</h3>\n    <p>Zapier can connect various apps to automate repetitive tasks, such as adding new leads to a CRM or sending reminder notifications, thereby saving time and increasing efficiency.</p>\n\n    <h3>How does Canva make design easier for non-designers?</h3>\n    <p>Canva offers intuitive templates and AI-enhanced features that simplify the design process, allowing non-designers to create professional-quality visuals without needing advanced design skills.</p>\n</body>\n</html>\n```"
+        }
+      }
+    ],
+    "AI Agent1": [
+      {
+        "json": {
+          "output": "{\n  \"thread\": [\n    \"🚀 Ready to supercharge your productivity as a solopreneur? Here are the top 5 AI tools that will transform your workflow and skyrocket your efficiency! 👇 #Solopreneurs #AI #Productivity\",\n    \"1️⃣ **ChatGPT**: Your AI-powered content creation partner! Overcome writer’s block and craft blog posts, social media captions, and more in a flash. Say goodbye to empty pages! 🖊️ #ContentCreation\",\n    \"2️⃣ **Trello**: Organize your tasks effortlessly! Picture your digital whiteboard where you prioritize tasks, set deadlines, and track your projects with AI assistance. 🗂️ Get visuals to keep you on track! #ProjectManagement\",\n    \"3️⃣ **Grammarly**: Elevate your communication game! This isn't just spell-check; it refines your writing for clarity and engagement. Send proposals with confidence! ✉️ #WritingTips #Professionalism\",\n    \"4️⃣ **Zapier**: Automate your workflows! Connect your favorite apps and save time from repetitive tasks. Imagine adding email subscribers to your CRM without lifting a finger! ⚡ #Automation #Efficiency\",\n    \"5️⃣ **Canva**: Design stunning visuals in minutes! Create eye-catching graphics for your branding with templates that make you look like a pro, even if you're not a designer! 🎨 #GraphicDesign #BrandIdentity\",\n    \"🔑 Embrace these AI tools to work smarter, not harder! Which one will you try first? Save this for later and follow for more tips to boost your solopreneur journey! 🙌 #BusinessGrowth\"\n  ]\n}"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "output": "{\n  \"linkedin_post\": \"Are you a solopreneur juggling multiple roles and feeling overwhelmed? 🤔 In today’s dynamic landscape, productivity can often feel out of reach. Luckily, there are AI tools designed to lighten your load and streamline your efforts. Here are five key tools that can enhance your workflow and help you grow your business:\\n\\n1. **ChatGPT** - Your own virtual assistant for content creation! Whether facing writer’s block or simply needing fresh ideas, ChatGPT can help generate engaging content tailored to your voice.\\n\\n2. **Trello** - Organize your tasks with AI-assisted project management. Visualize your workflow, assign deadlines, and automate notifications so you never miss a beat.\\n\\n3. **Grammarly** - Ensure your communication is clear and professional. This AI writing assistant goes beyond spell-checking, helping you enhance readability and building trust with your clients.\\n\\n4. **Zapier** - Seamlessly automate workflows between your favorite apps. Say goodbye to manual data entry and hello to more time for strategic business growth. \\n\\n5. **Canva** - Create stunning visuals easily. With intuitive design tools, you can maintain a consistent brand identity and produce eye-catching graphics for all your marketing channels. \\n\\nEmbracing these AI solutions can empower solopreneurs like us to work smarter, not harder. In a world where time is precious, what challenges do you face in productivity, and how might AI help you overcome them? Let’s discuss! 💬\"\n}"
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "output": "{\n  \"carousel_captions\": [\n    \"Slide 1: Ready to boost your productivity? 🚀 Discover the top 5 AI tools every solopreneur needs!\",\n    \"Slide 2: 1️⃣ ChatGPT: Your virtual assistant for content creation. Say goodbye to writer’s block! 📝\",\n    \"Slide 3: 2️⃣ Trello: Organize tasks like a pro! Transform chaos into clarity with visual boards! 📊\",\n    \"Slide 4: 3️⃣ Grammarly: Perfect your communication effortlessly. Because clear messages matter! ✉️\",\n    \"Slide 5: 4️⃣ Zapier: Automate your workflows! Connect your apps and save precious time! ⏳\",\n    \"Slide 6: 5️⃣ Canva: Create stunning visuals in minutes! Branding made easy for solopreneurs! 🎨\",\n    \"Slide 7: Tag someone who should know this or DM us to learn more about these game-changing tools! 💬\"\n  ]\n}"
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "output": "```json\n{\n  \"title\": \"Top 5 AI Tools for Solopreneurs That Will SUPERCHARGE Your Productivity!\",\n  \"hook\": \"Are you a solopreneur struggling to keep up with your endless tasks? Well, stick around because I’ve got 5 game-changing AI tools that will boost your productivity and transform your business journey!\",\n  \"outline\": [\n    {\"time\": \"0:50\", \"section1\": \"Why AI Tools Are Essential for Solopreneurs\"},\n    {\"time\": \"1:40\", \"section2\": \"1. ChatGPT: Your Virtual Assistant for Content Creation\"},\n    {\"time\": \"2:30\", \"section3\": \"2. Trello: Organize Tasks with AI Assist\"},\n    {\"time\": \"3:20\", \"section4\": \"3. Grammarly: Perfect Your Communication Effortlessly\"},\n    {\"time\": \"4:10\", \"section5\": \"4. Zapier: Automate Workflows Seamlessly\"},\n    {\"time\": \"5:00\", \"section6\": \"5. Canva: Design Stunning Visuals Quickly\"},\n    {\"time\": \"5:50\", \"section7\": \"Conclusion: Harnessing AI for Business Success\"}\n  ],\n  \"closing_cta\": \"If you found these tools helpful, don’t forget to like this video, leave a comment sharing your favorite AI tool, and subscribe for more great content!\"\n}\n```"
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch the topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Fetch the topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch the topic": {
+      "main": [
+        [
+          {
+            "node": "Fetch AI dynamic prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AI dynamic prompts": {
+      "main": [
+        [
+          {
+            "node": "Replace topic details in AI prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace topic details in AI prompt": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "clean up HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clean up HTML": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Create Tweet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a post1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create file from text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c7bd97e1-a9c8-4147-8b75-c4b7b9bba0e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ID"
+  },
+  "nodeGroups": [],
+  "id": "ID",
+  "tags": []
+}

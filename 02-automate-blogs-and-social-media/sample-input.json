@@ -1,0 +1,42 @@
+[
+  {
+    "topic": "Top 5 AI Tools for solopreneurs",
+    "audience": "Freelancers",
+    "tone": "Educational, clear, and motivation",
+    "word_count": 1200,
+    "domain_niche": "AI tools",
+    "status": "Pending"
+  },
+  {
+    "topic": "How to automate customer support emails",
+    "audience": "Customer support team",
+    "tone": "Conversational, grounded in real experience",
+    "word_count": 500,
+    "domain_niche": "Customer Support",
+    "status": "WIP"
+  },
+  {
+    "topic": "Beginner's guide to workflow automation",
+    "audience": "Automation Beginner",
+    "tone": "witty, friendly, and conversational",
+    "word_count": 750,
+    "domain_niche": "Workflow Automation",
+    "status": "Published"
+  },
+  {
+    "topic": "10 productive hacks using n8n",
+    "audience": "Productivity Enthusiasts",
+    "tone": "Conversational, grounded in real experience",
+    "word_count": 1200,
+    "domain_niche": "Productivity",
+    "status": "Pending"
+  },
+  {
+    "topic": "Why freelancers should use AI for admin tasks",
+    "audience": "Freelancers",
+    "tone": "friendly, personal, and grounded in real experience",
+    "word_count": 750,
+    "domain_niche": "Freelancing",
+    "status": "WIP"
+  }
+]
