@@ -18,7 +18,7 @@ Sales teams spend a lot of time checking and researching every new lead by hand.
 ## Flow diagram
 Form -> Email check -> Email verification -> Company enrichment -> Lead score -> Route by value -> Slack / Gmail approval / Google Sheets
 
-![Workflow canvas](screenshots/workflow-canvas.png)
+![Workflow canvas](screenshots/workflow-canva.png)
 
 ## Tools and nodes used
 - Form Trigger
@@ -52,8 +52,26 @@ Form -> Email check -> Email verification -> Company enrichment -> Lead score ->
 - Add error alerts to Slack.
 - Add automated tests for the lead-scoring rules.
 
+# AI Automation & Agent Portfolio
+I build practical AI automations with n8n, APIs and LLMs.
+
+## Projects
+1. [AI Lead Enrichment Workflow](01-lead-enrichment) - validates, enriches, scores and routes new leads.
+
+## Skills
+n8n, webhooks, REST APIs, LLM integration, Google Workspace, Slack
+
+## Contact
+- Email: jahanvikhatri@gmail.com  
+
+## Sample Data & Test Disclaimer
+This workflow was tested and demonstrated using public firmographic information for **Infosys Ltd.** (domain, employee range, industry) alongside synthetic test inputs (e.g., test contact names and placeholder email addresses).
+
+- No private, proprietary, or actual customer data was collected, stored, or processed.
+- All live API keys, OAuth credentials, and private webhook endpoints have been sanitized with placeholders.
+
 ## Demo
-[Watch the 2-minute demo](PASTE-YOUR-VIDEO-LINK-HERE)
+[Watch the 2-minute demo](screenshots/workflow-video1.mp4)
 
 ## Note
 This repository contains no real credentials or customer data. All keys and IDs are placeholders.
